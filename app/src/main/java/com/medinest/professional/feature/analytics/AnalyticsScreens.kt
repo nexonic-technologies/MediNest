@@ -333,7 +333,7 @@ fun FamilyHealthScreen(vm: FamilyHealthViewModel = hiltViewModel(), trends: Pati
         }
         if (selected != null) MediNestButton(stringResource(R.string.quick_log), { vm.clearLog(); logOpen = true }, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, icon = Icons.Filled.Add)
         if (logOpen) QuickLogDialog(vm) { logOpen = false }
-        if (selected != null) HealthConnectButton(vm)
+        if (selected != null) HealthConnectButton(vm) { trends.refresh() }
         if (selected != null) PatientTrendsContent(embedded = true, vm = trends)
     }
 }
@@ -398,13 +398,14 @@ private fun QuickLogDialog(vm: FamilyHealthViewModel, close: () -> Unit) {
 
 /** Import readings from Health Connect into the selected member, asking for access the first time. */
 @Composable
-private fun HealthConnectButton(vm: FamilyHealthViewModel) {
+private fun HealthConnectButton(vm: FamilyHealthViewModel, onImported: () -> Unit = {}) {
     val busy by vm.hcBusy.collectAsStateWithLifecycle()
     val msg by vm.hcMessage.collectAsStateWithLifecycle()
     val res = LocalContext.current.resources
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     fun runImport() = vm.importHealthConnect { n ->
         vm.hcSay(if (n == null) res.getString(R.string.hc_not_supported) else res.getQuantityString(R.plurals.hc_done, n, n))
+        if (n != null && n > 0) onImported()
     }
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.health.connect.client.PermissionController.createRequestPermissionResultContract(),

@@ -138,10 +138,22 @@ class InteropRepository @Inject constructor(
         val haveAllergies = patients.allergySubstances(p.id).map { com.medinest.professional.core.model.NameMatching.normalize(it) }.toSet()
         val haveConditions = patients.conditionNames(p.id).map { com.medinest.professional.core.model.NameMatching.normalize(it) }.toSet()
         val haveVitals = clinical.vitalKeys(p.id).toSet()
+        val haveLabs = documents.verifiedResults(p.id).map {
+            "${com.medinest.professional.core.model.NameMatching.normalize(it.res.testName)}:${it.res.valueText.trim()}:${it.reportDate}"
+        }.toSet()
+        val haveMeds = meds.allMedications(p.id).map {
+            "${com.medinest.professional.core.model.NameMatching.normalize(it.medicineName)}:${it.startedOn ?: ""}"
+        }.toSet()
         val preview = parsed.copy(
             allergies = parsed.allergies.filter { com.medinest.professional.core.model.NameMatching.normalize(it.substance) !in haveAllergies },
             conditions = parsed.conditions.filter { com.medinest.professional.core.model.NameMatching.normalize(it.name) !in haveConditions },
             vitals = parsed.vitals.filter { "${it.type}:${it.at.toEpochMilli()}" !in haveVitals },
+            labs = parsed.labs.filter {
+                "${com.medinest.professional.core.model.NameMatching.normalize(it.testName)}:${it.valueText.trim()}:${it.date.toEpochDay()}" !in haveLabs
+            },
+            medications = parsed.medications.filter {
+                "${com.medinest.professional.core.model.NameMatching.normalize(it.name)}:${it.startedOn?.toEpochDay() ?: ""}" !in haveMeds
+            },
         )
         val now = clock.millis()
         val writeBlock: suspend () -> Unit = {

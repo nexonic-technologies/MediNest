@@ -48,12 +48,14 @@ function buildUpstream(req, { allowed = [], maxChars = 60000, maxTokens = 1500 }
     total += m.content.length;
   }
   if (total > maxChars) return { error: 'Request too large', status: 413 };
+  const rawMax = Number(req.max_tokens);
+  const clampedMax = Number.isFinite(rawMax) ? Math.max(1, Math.min(Math.floor(rawMax), maxTokens)) : maxTokens;
   return {
     body: {
       model,
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
       stream: true,
-      max_tokens: Math.max(1, Math.min(Math.floor(Number(req.max_tokens)) || maxTokens, maxTokens)),
+      max_tokens: clampedMax,
       temperature: 0.2,
       usage: { include: true },
     },

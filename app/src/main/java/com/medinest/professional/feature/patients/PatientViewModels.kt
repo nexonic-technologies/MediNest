@@ -76,7 +76,18 @@ class PatientDirectoryViewModel @Inject constructor(
                 (context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("Cannot open the file")).use { input ->
                     net.lingala.zip4j.io.inputstream.ZipInputStream(input, password).use { zip ->
                         zip.nextEntry ?: throw java.io.IOException("The file is empty")
-                        String(zip.readBytes(), Charsets.UTF_8)
+                        val maxBytes = 10 * 1024 * 1024
+                        val out = java.io.ByteArrayOutputStream()
+                        val buf = ByteArray(16 * 1024)
+                        var total = 0
+                        while (true) {
+                            val n = zip.read(buf)
+                            if (n < 0) break
+                            total += n
+                            if (total > maxBytes) throw com.medinest.professional.core.model.ValidationException("fhir", "The shared file is too large.")
+                            out.write(buf, 0, n)
+                        }
+                        out.toString(Charsets.UTF_8.name())
                     }
                 }
             }
