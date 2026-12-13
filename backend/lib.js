@@ -48,7 +48,9 @@ function buildUpstream(req, { allowed = [], maxChars = 60000, maxTokens = 1500 }
     total += m.content.length;
   }
   if (total > maxChars) return { error: 'Request too large', status: 413 };
-  const rawMax = Number(req.max_tokens);
+  // null, '' and missing mean "use the limit"; Number() would turn them into 0.
+  const given = req.max_tokens;
+  const rawMax = given === null || given === undefined || String(given).trim() === '' ? NaN : Number(given);
   const clampedMax = Number.isFinite(rawMax) ? Math.max(1, Math.min(Math.floor(rawMax), maxTokens)) : maxTokens;
   return {
     body: {

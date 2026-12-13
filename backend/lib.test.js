@@ -77,4 +77,7 @@ test('max_tokens is clamped to 1..limit', () => {
   assert.strictEqual(at(300), 300);
   assert.strictEqual(at(99999), 1000);
   assert.strictEqual(at('abc'), 1000);
+  assert.strictEqual(at(null), 1000);
+  assert.strictEqual(at(''), 1000);
+  assert.strictEqual(at(undefined), 1000);
 });
