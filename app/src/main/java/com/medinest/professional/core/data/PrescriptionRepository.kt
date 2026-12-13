@@ -208,7 +208,7 @@ class PrescriptionRepository @Inject constructor(
         val q = name.trim()
         if (q.length < 3) throw ValidationException("name", "Type at least 3 letters")
         val norm = com.medinest.professional.core.model.NameMatching.normalize(q)
-        val hit = dao.searchCatalog(s.clinicId, "%" + norm.replace("%", "\\%").replace("_", "\\_") + "%").firstOrNull()
+        val hit = dao.searchCatalog(s.clinicId, "%" + PatientQueries.escapeLike(norm) + "%").firstOrNull()
         val current = dao.activeMedications(patientId).map { com.medinest.professional.core.model.CanITake.Current(it.medicineName, it.activeIngredient) }
         return com.medinest.professional.core.model.CanITake.check(q, hit?.activeIngredient ?: q, dao.activeAllergySubstances(patientId), current, pregnant)
     }

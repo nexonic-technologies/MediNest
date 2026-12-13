@@ -75,14 +75,25 @@ class HealthConnectImporter @Inject constructor(
     suspend fun import(patientId: String): Int {
         val client = HealthConnectClient.getOrCreate(context)
         val granted = granted()
+        if (permissions.none { it in granted }) return 0
         val key = "hc_last_$patientId"
         val now = Instant.now()
         val from = runCatching { secrets.get(key)?.let(Instant::parse) }.getOrNull() ?: now.minus(30, ChronoUnit.DAYS)
         val range = TimeRangeFilter.between(from, now)
         var added = 0
-        suspend fun <T : Record> read(type: KClass<T>): List<T> =
-            if (HealthPermission.getReadPermission(type) !in granted) emptyList()
-            else client.readRecords(ReadRecordsRequest(type, range, pageSize = MAX_PER_TYPE)).records
+        suspend fun <T : Record> read(type: KClass<T>): List<T> {
+            if (HealthPermission.getReadPermission(type) !in granted) return emptyList()
+            val all = mutableListOf<T>()
+            var token: String? = null
+            var pages = 0
+            do {
+                val res = client.readRecords(ReadRecordsRequest(type, range, pageSize = MAX_PER_TYPE, pageToken = token))
+                all += res.records
+                token = res.pageToken
+                pages++
+            } while (token != null && pages < MAX_PAGES)
+            return all
+        }
         suspend fun vital(type: VitalType, v: Double, v2: Double?, at: Instant) {
             if (runCatching { clinical.recordVitals(patientId, listOf(VitalInput(type, fmt(v), v2?.let(::fmt).orEmpty(), MeasurementSource.DEVICE)), at, null) }.isSuccess) added++
         }
@@ -104,7 +115,10 @@ class HealthConnectImporter @Inject constructor(
 
     private fun fmt(d: Double) = if (d == Math.floor(d)) d.toLong().toString() else "%.1f".format(java.util.Locale.ROOT, d)
 
-    private companion object { const val MAX_PER_TYPE = 500 }
+    private companion object {
+        const val MAX_PER_TYPE = 500
+        const val MAX_PAGES = 10
+    }
 }
 
 /** Why MediNest asks for Health Connect access: shown from Health Connect's own permission screens. */

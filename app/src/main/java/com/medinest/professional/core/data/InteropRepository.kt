@@ -138,10 +138,24 @@ class InteropRepository @Inject constructor(
         val haveAllergies = patients.allergySubstances(p.id).map { com.medinest.professional.core.model.NameMatching.normalize(it) }.toSet()
         val haveConditions = patients.conditionNames(p.id).map { com.medinest.professional.core.model.NameMatching.normalize(it) }.toSet()
         val haveVitals = clinical.vitalKeys(p.id).toSet()
+        // Keys use the stored lengths (names 120, values 60 characters) and include draft reports, since imported
+        // results are saved as a draft until someone verifies them.
+        val haveLabs = documents.allResults(p.id).map {
+            "${com.medinest.professional.core.model.NameMatching.normalize(it.res.testName)}:${it.res.valueText.trim()}:${it.reportDate}"
+        }.toSet()
+        val haveMeds = meds.allMedications(p.id).map {
+            "${com.medinest.professional.core.model.NameMatching.normalize(it.medicineName)}:${it.startedOn ?: ""}"
+        }.toSet()
         val preview = parsed.copy(
             allergies = parsed.allergies.filter { com.medinest.professional.core.model.NameMatching.normalize(it.substance) !in haveAllergies },
             conditions = parsed.conditions.filter { com.medinest.professional.core.model.NameMatching.normalize(it.name) !in haveConditions },
             vitals = parsed.vitals.filter { "${it.type}:${it.at.toEpochMilli()}" !in haveVitals },
+            labs = parsed.labs.filter {
+                "${com.medinest.professional.core.model.NameMatching.normalize(it.testName.take(120))}:${it.valueText.take(60).trim()}:${it.date.toEpochDay()}" !in haveLabs
+            },
+            medications = parsed.medications.filter {
+                "${com.medinest.professional.core.model.NameMatching.normalize(it.name.take(120))}:${it.startedOn?.toEpochDay() ?: ""}" !in haveMeds
+            },
         )
         val now = clock.millis()
         val writeBlock: suspend () -> Unit = {
@@ -177,17 +191,18 @@ class InteropRepository @Inject constructor(
                     ),
                 )
             }
-            if (preview.labs.isNotEmpty() && s.has(Permission.WRITE_CLINICAL_NOTES)) {
+            // One draft report per result date, so each result keeps its own date.
+            if (preview.labs.isNotEmpty() && s.has(Permission.WRITE_CLINICAL_NOTES)) preview.labs.groupBy { it.date }.forEach { (date, labs) ->
                 val repId = java.util.UUID.randomUUID().toString()
                 documents.insertReport(
                     com.medinest.professional.core.database.entity.LabReportEntity(
-                        repId, p.id, null, preview.labs.first().date.toEpochDay(), "FHIR R4 Import",
+                        repId, p.id, null, date.toEpochDay(), "FHIR R4 Import",
                         com.medinest.professional.core.model.DocumentCategory.LAB_BLOOD.name,
                         com.medinest.professional.core.model.LabReportStatus.DRAFT.name,
                         null, null, now, s.staffId,
                     ),
                 )
-                preview.labs.forEachIndexed { idx, l ->
+                labs.forEachIndexed { idx, l ->
                     documents.insertResult(
                         com.medinest.professional.core.database.entity.LabResultEntity(
                             java.util.UUID.randomUUID().toString(), repId, idx,

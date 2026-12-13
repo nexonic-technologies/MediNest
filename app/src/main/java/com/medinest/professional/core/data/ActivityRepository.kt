@@ -555,7 +555,7 @@ class ActivityRepository @Inject constructor(
     internal suspend fun sweep(notify: (patientId: String, title: String, text: String, id: Int) -> Unit) {
         val now = clock.instant()
         for (p in dao.activePrefs()) {
-            val patient = patients.getById(p.patientId) ?: continue
+            val patient = patients.getById(p.patientId)?.takeIf { !it.isArchived } ?: continue
             var updated = p
             if (p.reports) {
                 val n = dao.newReportsSince(p.patientId, p.reportsSeenAt)
@@ -609,7 +609,7 @@ class ActivityRepository @Inject constructor(
         val unsaved = (dao.activeReminders().map { it.patientId } +
             (vaccines?.patientsWithDueVaccines(today.toEpochDay(), today.plusDays(7).toEpochDay()) ?: emptyList())).toSet() - saved
         for (pid in unsaved) {
-            val patient = patients.getById(pid) ?: continue
+            val patient = patients.getById(pid)?.takeIf { !it.isArchived } ?: continue
             supplyCountdown(pid, patient.fullName, notify)
             vaccineReminders(pid, patient.fullName, notify)
         }
@@ -623,7 +623,7 @@ class ActivityRepository @Inject constructor(
         val outcome = DoseOutcome.parse(existing?.outcome)
         if (outcome == DoseOutcome.TAKEN || outcome == DoseOutcome.SKIPPED) return
         if (!isSnooze && outcome == DoseOutcome.SNOOZED) return
-        val patient = patients.getById(r.patientId) ?: return
+        val patient = patients.getById(r.patientId)?.takeIf { !it.isArchived } ?: return
         val med = meds.activeMedications(r.patientId).firstOrNull { it.id == r.patientMedicationId } ?: return
         val nid = (r.id + at).hashCode()
         notify(r.patientId, context.getString(R.string.alert_dose_title, patient.fullName), context.getString(R.string.alert_dose_text, med.medicineName), nid, DoseAlert(r.id, at, nid))

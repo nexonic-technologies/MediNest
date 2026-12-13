@@ -135,4 +135,27 @@ class ReferenceAndInteropTest {
         sessions.start(reception)
         fails<AccessDeniedException> { interop.exportFhirBundle(patientId) }
     }
+
+    @Test fun fhirReimportAddsOnlyNewLabsAndMedications() = runTest {
+        sessions.start(admin)
+        fun lab(id: String, name: String, value: Double, date: String) =
+            """{"resource":{"resourceType":"Observation","id":"$id","status":"final","category":[{"coding":[{"code":"laboratory"}]}],""" +
+                """"code":{"text":"$name"},"valueQuantity":{"value":$value,"unit":"%"},"effectiveDateTime":"$date"}}"""
+        val med = """{"resource":{"resourceType":"MedicationStatement","id":"m1","status":"active",""" +
+            """"medicationCodeableConcept":{"text":"Metformin 500 mg"},"effectivePeriod":{"start":"2026-01-05"}}}"""
+        val bundle = """{"resourceType":"Bundle","type":"collection","entry":[""" +
+            lab("l1", "HbA1c", 5.6, "2026-01-10") + "," + lab("l2", "HbA1c", 5.9, "2026-03-10") + "," + med + "]}"
+
+        val first = interop.importFhirIntoPatient(patientId, bundle)
+        assertEquals(2, first.labs.size)
+        assertEquals(1, first.medications.size)
+        val dates = db.documentDao().allResults(patientId).map { it.reportDate }.toSet()
+        assertEquals("each result keeps its own date", setOf(LocalDate.of(2026, 1, 10).toEpochDay(), LocalDate.of(2026, 3, 10).toEpochDay()), dates)
+
+        val again = interop.importFhirIntoPatient(patientId, bundle)
+        assertEquals(0, again.labs.size)
+        assertEquals(0, again.medications.size)
+        assertEquals(2, db.documentDao().allResults(patientId).size)
+        assertEquals(1, db.medicationDao().allMedications(patientId).size)
+    }
 }

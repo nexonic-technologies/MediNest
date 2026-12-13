@@ -89,6 +89,13 @@ interface DocumentDao {
     )
     suspend fun verifiedResults(patientId: String): List<PreviousResultRow>
 
+    /** Every result of a patient with its report date, drafts included (used to skip records already imported). */
+    @Query(
+        "SELECT x.*, r.report_date AS report_date_prev FROM lab_results x JOIN lab_reports r ON r.id = x.report_id " +
+            "WHERE r.patient_id = :patientId AND r.report_date IS NOT NULL",
+    )
+    suspend fun allResults(patientId: String): List<PreviousResultRow>
+
     /** Latest verified result per test from reports dated before [beforeEpochDay]. */
     @Query(
         "SELECT x.*, r.report_date AS report_date_prev FROM lab_results x JOIN lab_reports r ON r.id = x.report_id " +
