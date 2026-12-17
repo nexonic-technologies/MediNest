@@ -1,7 +1,6 @@
 package com.medinest.professional.feature.settings
 
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import com.medinest.professional.feature.security.findFragmentActivity
 import androidx.compose.runtime.remember
@@ -204,34 +203,9 @@ fun SettingsScreen(
                 }
             }
         }
-        SectionHeading(stringResource(R.string.accent_title))
-        val accent by viewModel.accent.collectAsStateWithLifecycle()
-        com.medinest.professional.core.model.AccentTheme.entries.chunked(3).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MediNestTheme.spacing.sm)) {
-                row.forEach { a -> AccentSwatch(a, a == accent, Modifier.weight(1f)) { viewModel.onAccentSelected(a) } }
-            }
-        }
+        // The accent picker is gone: Clinical Calm uses one accent. The stored setting is kept but has no effect.
         SectionHeading(stringResource(R.string.about_section))
         AboutLinks(openInfo)
-    }
-}
-
-@Composable
-private fun AccentSwatch(a: com.medinest.professional.core.model.AccentTheme, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val (_, label) = when (a) {
-        com.medinest.professional.core.model.AccentTheme.EMERALD -> androidx.compose.ui.graphics.Color(0xFF17A89A) to R.string.accent_emerald
-        com.medinest.professional.core.model.AccentTheme.MEDICAL_BLUE -> androidx.compose.ui.graphics.Color(0xFF1E7BE0) to R.string.accent_blue
-        com.medinest.professional.core.model.AccentTheme.OCEAN -> androidx.compose.ui.graphics.Color(0xFF0B7FA6) to R.string.accent_ocean
-        com.medinest.professional.core.model.AccentTheme.ROSE_PINK -> androidx.compose.ui.graphics.Color(0xFFC72C67) to R.string.accent_pink
-        com.medinest.professional.core.model.AccentTheme.ROYAL_PURPLE -> androidx.compose.ui.graphics.Color(0xFF6D4FD8) to R.string.accent_purple
-        com.medinest.professional.core.model.AccentTheme.SUNSET_ORANGE -> androidx.compose.ui.graphics.Color(0xFFE5622E) to R.string.accent_orange
-    }
-    NeuCard(modifier.selectable(selected, role = Role.RadioButton, onClick = onClick), onClick = null) {
-        androidx.compose.foundation.layout.Box(
-            Modifier.fillMaxWidth().heightIn(min = 28.dp).background(androidx.compose.ui.graphics.Brush.linearGradient(com.medinest.professional.core.designsystem.theme.accentPalette(a).let { listOf(it.heroStart, it.heroEnd) }), MediNestTheme.shapes.small)
-                .then(if (selected) Modifier.border(3.dp, MediNestTheme.scheme.onBackground, MediNestTheme.shapes.small) else Modifier),
-        )
-        Text(stringResource(label), style = MediNestTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
     }
 }
 

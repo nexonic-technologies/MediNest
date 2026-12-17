@@ -1,14 +1,9 @@
 package com.medinest.professional.core.designsystem.component
 
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,10 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -58,19 +49,21 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** Gradient presets for page heroes, so each area of the app has its own calm colour. */
+/**
+ * Hero colour presets. Clinical Calm uses one accent across the app, so every tone resolves to the same solid deep
+ * teal; the names are kept so call sites do not change.
+ */
 object HeroTones {
     val Teal = BrandGradients.Hero
-    val Ocean = listOf(Color(0xFF38BDF8), Color(0xFF2B7FE0), Color(0xFF14315A))
-    val Violet = listOf(Color(0xFFA78BFA), Color(0xFF8B5CF6), Color(0xFF4C2A9E))
-    val Sunrise = listOf(Color(0xFFFBBF24), Color(0xFFF97316), Color(0xFFC2410C))
-    val Rose = listOf(Color(0xFFFDA4AF), Color(0xFFF43F5E), Color(0xFF9F1239))
+    val Ocean = BrandGradients.Hero
+    val Violet = BrandGradients.Hero
+    val Sunrise = BrandGradients.Hero
+    val Rose = BrandGradients.Hero
 }
 
 /**
- * Glass-and-gradient header for a screen: title, optional subtitle, a frosted icon badge and an optional trailing
- * action. Two light discs drift slowly behind the glass and a sheen crosses it once on entry; still with reduced
- * motion.
+ * Header for a screen on a solid accent surface: title, optional subtitle, an icon badge and an optional trailing
+ * action. No gradient, moving shapes or sheen.
  */
 @Composable
 fun PageHero(
@@ -89,8 +82,7 @@ fun PageHero(
         CompositionLocalProvider(LocalContentColor provides Color.White) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(
-                    Modifier.size(48.dp).background(Color.White.copy(alpha = 0.20f), RoundedCornerShape(16.dp))
-                        .border(1.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(16.dp)),
+                    Modifier.size(44.dp).background(Color.White.copy(alpha = 0.14f), RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center,
                 ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp)) }
                 Column(Modifier.weight(1f)) {
@@ -105,32 +97,15 @@ fun PageHero(
 }
 
 /**
- * The hero surface used by [PageHero] and custom headers: gradient fill, drifting light discs, top sheen, lit edge
- * and a slow sheen sweep, entering with a soft rise and scale. Still with reduced motion.
+ * The hero surface used by [PageHero] and custom headers: one solid colour (the first of [tone]) with 16dp corners.
+ * No shadow, drifting discs, sheen, lit edge or entrance animation.
  */
 @Composable
-fun Modifier.heroSurface(tone: List<Color> = HeroTones.Teal, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp)): Modifier {
-    val reduced = MediNestTheme.reducedMotion
-    val drift = rememberInfiniteTransition(label = "heroDrift")
-    val d by drift.animateFloat(0f, 1f, infiniteRepeatable(tween(9_000, easing = LinearEasing), RepeatMode.Reverse), label = "heroD")
-    val enter = remember { androidx.compose.animation.core.Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(Unit) { if (!reduced) enter.animateTo(1f, spring(0.8f, Spring.StiffnessLow)) }
-    return this
+fun Modifier.heroSurface(tone: List<Color> = HeroTones.Teal, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(16.dp)): Modifier =
+    this
         .fillMaxWidth()
-        .graphicsLayer { alpha = enter.value; translationY = (1f - enter.value) * 24.dp.toPx(); scaleX = 0.96f + 0.04f * enter.value; scaleY = scaleX }
-        .shadow(18.dp, shape, ambientColor = tone.last(), spotColor = tone.last())
         .clip(shape)
-        .background(Brush.linearGradient(tone))
-        .drawBehind {
-            val k = if (reduced) 0.5f else d
-            drawCircle(Color.White.copy(alpha = 0.12f), radius = size.height * 0.9f, center = Offset(size.width * (0.95f + 0.06f * k), size.height * (1.1f - 0.1f * k)))
-            drawCircle(Color.White.copy(alpha = 0.09f), radius = size.height * 0.5f, center = Offset(size.width * (0.78f - 0.05f * k), -size.height * 0.15f))
-            drawCircle(Color.White.copy(alpha = 0.05f), radius = size.height * 0.35f, center = Offset(size.width * 0.08f, size.height * (1.05f + 0.05f * k)))
-        }
-        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent), endY = 240f))
-        .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.05f))), shape)
-        .shimmerSweep()
-}
+        .background(tone.first())
 
 /** Small frosted button for use on a [PageHero] (white text on translucent glass). */
 @Composable
@@ -176,12 +151,11 @@ fun DateStrip(selected: LocalDate, today: LocalDate, onSelect: (LocalDate) -> Un
             val on = d == selected
             val pop by animateFloatAsState(if (on && !reduced) 1.06f else 1f, if (reduced) tween(0) else spring(0.45f, Spring.StiffnessMediumLow), label = "dayPop")
             val interaction = remember { MutableInteractionSource() }
-            val shape = RoundedCornerShape(20.dp)
+            val shape = RoundedCornerShape(12.dp)
             Column(
                 Modifier.width(54.dp).graphicsLayer { scaleX = pop; scaleY = pop }.pressScale(interaction)
                     .then(
-                        if (on) Modifier.shadow(10.dp, shape, ambientColor = MediNestTheme.scheme.primary, spotColor = MediNestTheme.scheme.primary)
-                            .clip(shape).background(Brush.verticalGradient(BrandGradients.Primary))
+                        if (on) Modifier.clip(shape).background(MediNestTheme.scheme.primary)
                         else Modifier.glass(shape),
                     )
                     .clickable(interaction, androidx.compose.material3.ripple(), role = Role.Tab) { onSelect(d) }

@@ -37,6 +37,19 @@ internal object BrandPalette {
     val WarningAmber = Color(0xFFF59E0B)
     val DangerRed = Color(0xFFEF4444)
     val BorderGlass = Color(0x24FFFFFF)
+
+    // Clinical Calm (Dec 2026): flat neutral surfaces, one deep teal accent, a quiet indigo for AI.
+    val CalmTeal = Color(0xFF0B6B63)
+    val CalmTealContainer = Color(0xFFE6F2F0)
+    val CalmTealNight = Color(0xFF0F4F49)
+    val CalmIndigo = Color(0xFF4C5BA8)
+    val CalmInk = Color(0xFF14181F)
+    val CalmInk2 = Color(0xFF5B6472)
+    val CalmGround = Color(0xFFF5F6F8)
+    val CalmBorder = Color(0xFFE3E6EA)
+    val NightGround = Color(0xFF0F1216)
+    val NightSurface = Color(0xFF161A20)
+    val NightBorder = Color(0xFF2A3139)
 }
 
 /**
@@ -78,67 +91,70 @@ data class MediNestExtendedColors(
 )
 
 internal val LightExtendedColors = MediNestExtendedColors(
-    success = Color(0xFF059669),
+    // Clinical Calm: status colours are deep enough to read as text on white and on their own container.
+    success = Color(0xFF067647),
     onSuccess = BrandPalette.White,
-    successContainer = Color(0xFFD1FAE5),
-    warning = Color(0xFFD97706),
+    successContainer = Color(0xFFECFDF3),
+    warning = Color(0xFFB54708),
     onWarning = BrandPalette.White,
-    warningContainer = Color(0xFFFEF3C7),
-    info = BrandPalette.OceanBlueDeep,
+    warningContainer = Color(0xFFFFFAEB),
+    info = Color(0xFF175CD3),
     onInfo = BrandPalette.White,
-    infoContainer = Color(0xFFE0F2FE),
-    critical = Color(0xFFDC2626),
+    infoContainer = Color(0xFFEFF8FF),
+    critical = Color(0xFFB42318),
     onCritical = BrandPalette.White,
-    criticalContainer = Color(0xFFFEE2E2),
-    aiGenerated = BrandPalette.RosePinkDeep,
-    aiGeneratedContainer = Color(0xFFFCE7F3),
-    heroStart = Color(0xFF2DD4BF),
-    heroEnd = Color(0xFF0E7C86),
-    iconChipBlue = BrandPalette.OceanBlue,
-    iconChipOrange = BrandPalette.WarningAmber,
-    iconChipGreen = BrandPalette.Teal,
-    iconChipPurple = BrandPalette.RosePink,
-    glassFill = BrandPalette.White.copy(alpha = 0.70f),
-    glassBorder = BrandPalette.White.copy(alpha = 0.95f),
-    neuShadowDark = Color(0xFFA3B1C6).copy(alpha = 0.45f),
-    neuShadowLight = BrandPalette.White,
-    brutalBorder = BrandPalette.Navy,
-    brutalShadow = BrandPalette.Navy,
-    gradientStart = Color(0xFFE6F5F7),
-    gradientEnd = Color(0xFFF3EFFA),
-    glassShadow = BrandPalette.DeepNavy.copy(alpha = 0.10f),
+    criticalContainer = Color(0xFFFEF3F2),
+    aiGenerated = BrandPalette.CalmIndigo,
+    aiGeneratedContainer = Color(0xFFEEF0F8),
+    heroStart = BrandPalette.CalmTeal,
+    heroEnd = BrandPalette.CalmTeal,
+    // Category tints for stat cards and chart series: muted, so no single card shouts.
+    iconChipBlue = Color(0xFF3E5C8A),
+    iconChipOrange = Color(0xFF9A5B13),
+    iconChipGreen = BrandPalette.CalmTeal,
+    iconChipPurple = BrandPalette.CalmIndigo,
+    // The old glass, neumorphic and brutalist tokens now resolve to one flat surface with a hairline border.
+    glassFill = BrandPalette.White,
+    glassBorder = BrandPalette.CalmBorder,
+    neuShadowDark = Color.Transparent,
+    neuShadowLight = Color.Transparent,
+    brutalBorder = BrandPalette.CalmBorder,
+    brutalShadow = Color.Transparent,
+    gradientStart = BrandPalette.CalmGround,
+    gradientEnd = BrandPalette.CalmGround,
+    glassShadow = BrandPalette.CalmInk.copy(alpha = 0.06f),
 )
 
 internal val DarkExtendedColors = MediNestExtendedColors(
-    success = BrandPalette.GreenMint,
-    onSuccess = Color(0xFF003920),
-    successContainer = Color(0xFF0B3B33),
-    warning = BrandPalette.WarningAmber,
-    onWarning = Color(0xFF452B00),
-    warningContainer = Color(0xFF3D2E0A),
-    info = BrandPalette.OceanBlue,
-    onInfo = Color(0xFF002E6B),
-    infoContainer = Color(0xFF0C3554),
-    critical = BrandPalette.DangerRed,
-    onCritical = Color(0xFF690005),
-    criticalContainer = Color(0xFF3F1420),
-    aiGenerated = BrandPalette.RosePink,
-    aiGeneratedContainer = Color(0xFF3B1638),
-    heroStart = Color(0xFF14B8A6),
-    heroEnd = Color(0xFF155E75),
-    iconChipBlue = BrandPalette.OceanBlue,
-    iconChipOrange = BrandPalette.WarningAmber,
-    iconChipGreen = BrandPalette.Teal,
-    iconChipPurple = BrandPalette.RosePink,
-    glassFill = Color(0xFFFFFFFF).copy(alpha = 0.08f),
-    glassBorder = BrandPalette.BorderGlass,
-    neuShadowDark = Color(0xFF050A11),
-    neuShadowLight = Color(0xFF22354D).copy(alpha = 0.6f),
-    brutalBorder = BrandPalette.TealLight,
-    brutalShadow = Color(0xFF000000),
-    gradientStart = BrandPalette.DeepNavy2,
-    gradientEnd = BrandPalette.Ink,
-    glassShadow = Color(0xFF000000).copy(alpha = 0.5f),
+    success = Color(0xFF47CD89),
+    onSuccess = Color(0xFF052E1C),
+    successContainer = Color(0xFF0E2A1F),
+    warning = Color(0xFFFDB022),
+    onWarning = Color(0xFF3A2204),
+    warningContainer = Color(0xFF33240A),
+    info = Color(0xFF84ADFF),
+    onInfo = Color(0xFF0B2150),
+    infoContainer = Color(0xFF14243F),
+    critical = Color(0xFFF97066),
+    onCritical = Color(0xFF3A0B07),
+    criticalContainer = Color(0xFF3A1715),
+    aiGenerated = Color(0xFFA9B3F0),
+    aiGeneratedContainer = Color(0xFF262B4A),
+    heroStart = BrandPalette.CalmTealNight,
+    heroEnd = BrandPalette.CalmTealNight,
+    iconChipBlue = Color(0xFF8FA9D6),
+    iconChipOrange = Color(0xFFE0A45C),
+    iconChipGreen = Color(0xFF5CC2B5),
+    iconChipPurple = Color(0xFFA9B3F0),
+    glassFill = BrandPalette.NightSurface,
+    glassBorder = BrandPalette.NightBorder,
+    neuShadowDark = Color.Transparent,
+    neuShadowLight = Color.Transparent,
+    brutalBorder = BrandPalette.NightBorder,
+    brutalShadow = Color.Transparent,
+    gradientStart = BrandPalette.NightGround,
+    gradientEnd = BrandPalette.NightGround,
+    glassShadow = Color(0xFF000000).copy(alpha = 0.30f),
 )
 
 val LocalMediNestColors = staticCompositionLocalOf { LightExtendedColors }
@@ -149,39 +165,34 @@ internal data class AccentPalette(
     val heroStart: Color, val heroEnd: Color, val heroStartDark: Color, val heroEndDark: Color,
 )
 
-internal fun accentPalette(a: com.medinest.professional.core.model.AccentTheme): AccentPalette = when (a) {
-    com.medinest.professional.core.model.AccentTheme.EMERALD -> AccentPalette(
-        BrandPalette.Teal, BrandPalette.Mint, BrandPalette.TealLight, BrandPalette.TealDark,
-        Color(0xFF1FB5A5), Color(0xFF0E8C80), Color(0xFF22C2B1), Color(0xFF0B6F66))
-    com.medinest.professional.core.model.AccentTheme.MEDICAL_BLUE -> AccentPalette(
-        Color(0xFF1E7BE0), Color(0xFFDCEBFF), Color(0xFF7FB6FF), Color(0xFF184F8F),
-        Color(0xFF2E9BF0), Color(0xFF1659C7), Color(0xFF3AA6F5), Color(0xFF123F8A))
-    // The MediNest identity (default): Ocean Blue primary, Ocean Blue to Green Mint gradient.
-    com.medinest.professional.core.model.AccentTheme.OCEAN -> AccentPalette(
-        Color(0xFF0E8F84), Color(0xFFD9F4EB), BrandPalette.GreenMint, Color(0xFF0E4F52),
-        Color(0xFF2DD4BF), Color(0xFF0E7C86), Color(0xFF14B8A6), Color(0xFF155E75))
-    com.medinest.professional.core.model.AccentTheme.ROSE_PINK -> AccentPalette(
-        Color(0xFFC72C67), Color(0xFFFFE0EB), Color(0xFFFF8FB6), Color(0xFF7A1E43),
-        Color(0xFFF2689A), Color(0xFFC2185B), Color(0xFFFF7EAA), Color(0xFF8E1A48))
-    com.medinest.professional.core.model.AccentTheme.ROYAL_PURPLE -> AccentPalette(
-        Color(0xFF6D4FD8), Color(0xFFEAE3FF), Color(0xFFBBA6FF), Color(0xFF45309A),
-        Color(0xFF8A6CF0), Color(0xFF5636C4), Color(0xFF9A80F5), Color(0xFF3B2690))
-    com.medinest.professional.core.model.AccentTheme.SUNSET_ORANGE -> AccentPalette(
-        Color(0xFFE5622E), Color(0xFFFFE4D6), Color(0xFFFFAA80), Color(0xFF8E3A15),
-        Color(0xFFFF8A4C), Color(0xFFE0483A), Color(0xFFFF9A5C), Color(0xFFA33325))
-}
+/**
+ * Clinical Calm uses one accent. The stored [com.medinest.professional.core.model.AccentTheme] setting is kept so
+ * saved preferences still load, but every value now resolves to the same deep teal.
+ */
+@Suppress("UNUSED_PARAMETER")
+internal fun accentPalette(a: com.medinest.professional.core.model.AccentTheme): AccentPalette = CalmAccent
+
+private val CalmAccent = AccentPalette(
+    primaryLight = BrandPalette.CalmTeal, containerLight = BrandPalette.CalmTealContainer,
+    primaryDark = Color(0xFF5CC2B5), containerDark = Color(0xFF12403B),
+    heroStart = BrandPalette.CalmTeal, heroEnd = BrandPalette.CalmTeal,
+    heroStartDark = BrandPalette.CalmTealNight, heroEndDark = BrandPalette.CalmTealNight,
+)
 
 
-/** Brand gradients from the MediNest Professional identity. */
+/**
+ * Former brand gradients. Clinical Calm draws flat colour, so each list now holds one colour twice: every existing
+ * `Brush.linearGradient(BrandGradients.X)` call paints a solid fill without changing its call site.
+ */
 object BrandGradients {
-    /** Primary actions: teal into navy, as on Get Started. */
-    val Primary = listOf(Color(0xFF17A89A), Color(0xFF14315A))
-    /** Hero cards: light teal to deep teal. */
-    val Hero = listOf(Color(0xFF2DD4BF), Color(0xFF17A89A), Color(0xFF0E7C86))
-    val Accent = listOf(Color(0xFF2DD4BF), Color(0xFF2B7FE0))
-    val Background = listOf(BrandPalette.DeepNavy, BrandPalette.DeepNavy2)
-    /** The AI assistant's violet glow. */
-    val AiGlow = listOf(Color(0xFF8B5CF6), Color(0xFF2563EB))
-    /** Logo mark stroke. */
-    val Mark = listOf(Color(0xFF2DD4BF), Color(0xFF0E7C86))
+    /** Primary actions: solid deep teal. */
+    val Primary = listOf(BrandPalette.CalmTeal, BrandPalette.CalmTeal)
+    /** Hero cards: solid deep teal. */
+    val Hero = listOf(BrandPalette.CalmTeal, BrandPalette.CalmTeal)
+    val Accent = listOf(BrandPalette.CalmTeal, BrandPalette.CalmTeal)
+    val Background = listOf(BrandPalette.CalmInk, BrandPalette.CalmInk)
+    /** The AI assistant: quiet indigo, not a glow. */
+    val AiGlow = listOf(BrandPalette.CalmIndigo, BrandPalette.CalmIndigo)
+    /** Logo mark. */
+    val Mark = listOf(BrandPalette.CalmTeal, BrandPalette.CalmTeal)
 }

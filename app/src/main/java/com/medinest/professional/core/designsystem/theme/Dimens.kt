@@ -31,12 +31,13 @@ data class MediNestDepth(
     val glassBorder: Dp = 1.dp,
 )
 
+/** Clinical Calm corners: tighter than before, so cards read as cards and not as bubbles. */
 internal val MediNestShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
 
 val LocalSpacing = staticCompositionLocalOf { MediNestSpacing() }
