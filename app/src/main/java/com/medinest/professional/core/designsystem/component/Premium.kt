@@ -143,22 +143,7 @@ fun LivePill(label: String, tint: Color, modifier: Modifier = Modifier) {
     }
 }
 
-/** A soft light band that sweeps across a surface every few seconds. Off with reduced motion. */
+/** Formerly a light band that swept across a surface. Clinical Calm draws no ambient motion; kept as a no-op. */
+@Suppress("UnusedReceiverParameter")
 @Composable
-fun Modifier.shimmerSweep(): Modifier {
-    if (MediNestTheme.reducedMotion) return this
-    val t = rememberInfiniteTransition(label = "sweep")
-    val p by t.animateFloat(-0.6f, 2.2f, infiniteRepeatable(tween(3600, easing = LinearEasing)), label = "p")
-    return drawWithContent {
-        drawContent()
-        if (p in -0.4f..1.4f) {
-            val x = size.width * p
-            drawRect(
-                Brush.linearGradient(
-                    listOf(Color.Transparent, Color.White.copy(alpha = 0.18f), Color.Transparent),
-                    start = Offset(x - size.width * 0.3f, 0f), end = Offset(x + size.width * 0.3f, size.height),
-                ),
-            )
-        }
-    }
-}
+fun Modifier.shimmerSweep(): Modifier = this

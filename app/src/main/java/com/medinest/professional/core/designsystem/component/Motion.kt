@@ -79,61 +79,12 @@ fun Modifier.pressScale(interaction: androidx.compose.foundation.interaction.Mut
 }
 
 /**
- * Premium touch response for tappable cards: the card tilts in 3D toward the finger (up to 7 degrees), sinks
- * slightly, and catches a light glare where it is pressed; on release it springs back flat. The gesture is only
- * observed, never consumed, so the card's own click still works. Still with reduced motion.
+ * Formerly a 3D tilt and glare on press. Clinical Calm keeps cards still and lets the ripple show the press, so this
+ * is now a no-op kept for existing call sites.
  */
+@Suppress("UnusedReceiverParameter")
 @Composable
-fun Modifier.pressTilt(): Modifier {
-    if (MediNestTheme.reducedMotion) return this
-    val rx = remember { Animatable(0f) }
-    val ry = remember { Animatable(0f) }
-    val sink = remember { Animatable(1f) }
-    val glare = remember { Animatable(0f) }
-    var touch by remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val soft = spring<Float>(0.5f, Spring.StiffnessMediumLow)
-    return this
-        .pointerInput(Unit) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                fun aim(p: androidx.compose.ui.geometry.Offset) {
-                    touch = p
-                    val nx = ((p.x / size.width) - 0.5f).coerceIn(-0.5f, 0.5f)
-                    val ny = ((p.y / size.height) - 0.5f).coerceIn(-0.5f, 0.5f)
-                    scope.launch { ry.animateTo(nx * 14f, spring(0.8f, Spring.StiffnessMedium)) }
-                    scope.launch { rx.animateTo(-ny * 14f, spring(0.8f, Spring.StiffnessMedium)) }
-                }
-                aim(down.position)
-                scope.launch { sink.animateTo(0.975f, spring(0.8f, Spring.StiffnessMedium)) }
-                scope.launch { glare.animateTo(1f, tween(140)) }
-                while (true) {
-                    val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                    val c = e.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!c.pressed) break
-                    aim(c.position)
-                }
-                scope.launch { rx.animateTo(0f, soft) }
-                scope.launch { ry.animateTo(0f, soft) }
-                scope.launch { sink.animateTo(1f, soft) }
-                scope.launch { glare.animateTo(0f, tween(380)) }
-            }
-        }
-        .graphicsLayer {
-            rotationX = rx.value; rotationY = ry.value
-            scaleX = sink.value; scaleY = sink.value
-            cameraDistance = 14f * density
-        }
-        .drawWithContent {
-            drawContent()
-            if (glare.value > 0f && size.maxDimension > 1f) drawRect(
-                androidx.compose.ui.graphics.Brush.radialGradient(
-                    listOf(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.22f * glare.value), androidx.compose.ui.graphics.Color.Transparent),
-                    center = touch, radius = size.maxDimension * 0.6f,
-                ),
-            )
-        }
-}
+fun Modifier.pressTilt(): Modifier = this
 
 /** Counts up to a number that came from the database (never animates past it). Plain text for non-numbers. */
 @Composable

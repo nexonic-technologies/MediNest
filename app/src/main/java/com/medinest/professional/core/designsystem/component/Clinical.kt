@@ -1,6 +1,5 @@
 package com.medinest.professional.core.designsystem.component
 
-import androidx.compose.ui.draw.shadow
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,9 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -37,10 +34,13 @@ import com.medinest.professional.core.designsystem.theme.MediNestTheme
 
 private val Pill = RoundedCornerShape(50)
 
-/** [Ai] is the Rose-to-Ocean pill reserved for MediNest Assist actions. */
+/** Buttons are rounded rectangles in Clinical Calm, not pills. */
+private val ButtonShape = RoundedCornerShape(10.dp)
+
+/** [Ai] is the quiet indigo button reserved for MediNest Assist actions. */
 enum class ButtonKind { Primary, Secondary, Critical, Ai }
 
-/** Pill buttons from the reference design: teal gradient primary, outlined secondary, coral critical. */
+/** Flat buttons: solid teal primary, outlined secondary, tinted critical, indigo for Assist. */
 @Composable
 fun MediNestButton(
     text: String,
@@ -53,20 +53,18 @@ fun MediNestButton(
     val c = MediNestTheme.colors
     val scheme = MediNestTheme.scheme
     val (bg, fg) = when {
-        !enabled -> Modifier.background(scheme.surfaceVariant, Pill) to scheme.onSurfaceVariant
-        kind == ButtonKind.Primary -> Modifier.background(Brush.horizontalGradient(com.medinest.professional.core.designsystem.theme.BrandGradients.Primary), Pill) to Color.White
-        kind == ButtonKind.Ai -> Modifier.background(Brush.horizontalGradient(com.medinest.professional.core.designsystem.theme.BrandGradients.Accent), Pill) to Color.White
-        kind == ButtonKind.Secondary -> Modifier.border(1.5.dp, scheme.secondary, Pill) to scheme.secondary
-        else -> Modifier.background(scheme.tertiary.copy(alpha = 0.18f), Pill) to c.critical
+        !enabled -> Modifier.background(scheme.surfaceVariant, ButtonShape) to scheme.onSurfaceVariant
+        kind == ButtonKind.Primary -> Modifier.background(scheme.primary, ButtonShape) to scheme.onPrimary
+        kind == ButtonKind.Ai -> Modifier.background(scheme.tertiary, ButtonShape) to scheme.onTertiary
+        kind == ButtonKind.Secondary -> Modifier.border(1.dp, scheme.outline, ButtonShape) to scheme.onSurface
+        else -> Modifier.background(c.criticalContainer, ButtonShape) to c.critical
     }
     val interaction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
         modifier
             .defaultMinSize(minHeight = MediNestTheme.spacing.minTouchTarget)
-            .pressScale(interaction)
-            .clip(Pill)
+            .clip(ButtonShape)
             .then(bg)
-            .then(if (enabled && (kind == ButtonKind.Primary || kind == ButtonKind.Ai)) Modifier.shimmerSweep() else Modifier)
             .clickable(interaction, androidx.compose.material3.ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -115,35 +113,24 @@ fun IconBadge(icon: ImageVector, tint: Color, modifier: Modifier = Modifier, siz
 @Composable
 fun StatCard(label: String, value: String?, icon: ImageVector, tint: Color, modifier: Modifier = Modifier) {
     NeuCard(modifier) {
-        // Centred, as in the design: a solid coloured disc with a white glyph, the counted value, then the caption.
+        // Centred: a small tinted icon tile, the counted value, then the caption. No coloured disc or glow.
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                Modifier.size(38.dp).shadow(8.dp, CircleShape, ambientColor = tint, spotColor = tint).background(tint, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+            IconBadge(icon, tint, size = 32)
             AnimatedCount(value, MediNestTheme.clinicalType.medicalValue, Modifier.padding(top = 8.dp), MediNestTheme.scheme.onSurface)
             Text(label, style = MediNestTheme.typography.bodySmall, color = MediNestTheme.scheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }
 
-/** Accent-tinted glass sheet for the one headline block of a screen (e.g. "Today's appointments"). */
+/** Solid accent block for the one headline of a screen (e.g. "Today's appointments"). Flat: no shadow or sheen. */
 @Composable
 fun HeroCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = MediNestTheme.colors
     val shape = MediNestTheme.shapes.large
     Column(
         modifier
-            .shadow(16.dp, shape, ambientColor = c.heroEnd, spotColor = c.heroEnd)
             .clip(shape)
-            .background(Brush.linearGradient(listOf(c.heroStart, c.heroEnd)))
-            // Two soft light discs in the corner, as on the design's hero cards.
-            .drawBehind {
-                drawCircle(Color.White.copy(alpha = 0.10f), radius = size.height * 0.95f, center = androidx.compose.ui.geometry.Offset(size.width * 1.02f, size.height * 1.15f))
-                drawCircle(Color.White.copy(alpha = 0.08f), radius = size.height * 0.55f, center = androidx.compose.ui.geometry.Offset(size.width * 0.86f, -size.height * 0.1f))
-            }
-            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent), endY = 260f))
-            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.50f), Color.White.copy(alpha = 0.06f))), shape)
+            .background(c.heroStart)
             .padding(20.dp),
         content = content,
     )
