@@ -38,18 +38,18 @@ The app holds only:
 - Approved summaries appear under **Clinician-approved AI summaries** in the patient's History tab.
 - **Period summaries:** the assistant can limit vitals, labs, consultations and growth to the last 30 days, 90 days or 12 months. Allergies, conditions and current medicines are always the current list, and the context says so.
 
-## AI Copilot (Phase 14)
-The copilot is off by default. An administrator who can also use the AI assistant turns it on in Settings → AI assistant settings → AI Copilot. Background work then runs with **that person's permissions**, and every request is audited under their name.
+## Report review (Phase 14)
+Report review is off by default. An administrator who can also use the AI assistant turns it on in Settings → AI assistant settings → Report review. Background work then runs with **that person's permissions**, and every request is audited under their name.
 
 | Feature | What it does |
 |---|---|
-| Read every new report | When a lab report is verified, the copilot explains it, using the same pipeline as the manual button. When a scanned report's text extraction finishes (radiology, ultrasound, letters; not lab reports), it summarizes the text. Work starts as soon as the device is online and only covers items created after the copilot was turned on (at most 7 days back). Each item is analyzed once. |
+| Read every new report | When a lab report is verified, report review explains it, using the same pipeline as the manual button. When a scanned report's text extraction finishes (radiology, ultrasound, letters; not lab reports), it summarizes the text. Work starts as soon as the device is online and only covers items created after report review was turned on (at most 7 days back). Each item is analyzed once. |
 | Daily patient report | A WorkManager job runs at the chosen hour. It writes a draft daily report for each patient with new results, finalized visits or vitals in the last 24 h (at most 10 patients). It then posts a notification with counts only: appointments today, reports analyzed, drafts to review. Patient names never appear, and the lock screen shows only "MediNest daily report ready". |
 
 Safeguards:
 - **Consent:** patients without recorded AI consent are skipped silently.
 - **Identifiers:** before scanned-report text is sent, `Redactor` removes the identifiers MediNest knows: name tokens, patient number, date of birth in common formats, address, email, and any run of 10 or more digits (phones, national IDs). Lab values and reference ranges are kept. Redaction is best effort; it cannot remove identifiers MediNest doesn't know, such as a relative's name.
-- **Review:** everything the copilot writes is a `DRAFT` that a clinician must approve before it appears in the patient history.
+- **Review:** everything report review writes is a `DRAFT` that a clinician must approve before it appears in the patient history.
 
 ## AI Hub provider layer (Phase C)
 `core/ai/AiHub.kt` defines one interface for every inference mode:
@@ -82,7 +82,7 @@ Settings → AI assistant settings → **AI provider** is available to every use
 | Consent | Patient consent is recorded per provider. Consent for the clinic gateway does not cover OpenRouter. The consent dialog names OpenRouter and says it forwards the request to the company that runs the chosen model. |
 
 - The administrator can switch personal keys off for the clinic ("Allow staff to use their own AI keys").
-- Background copilot work has no signed-in user, so it always uses the clinic gateway.
+- Background report review has no signed-in user, so it always uses the clinic gateway.
 - JSON mode is passed through only when requested; the app does not use tool calling yet.
 
 ## Direct providers with your own key (Phase E, Mode C)
@@ -110,12 +110,12 @@ Each provider has its own adapter in `core/network/ProviderApis.kt`, built from 
   - Offline medical AI shown as "Not available yet". Nothing is faked.
   - 30-day usage per provider: answers and tokens, plus cost when the provider reports it.
   - A privacy and safety summary.
-  - For administrators: the personal-key policy and a link to the clinic gateway and Copilot settings.
+  - For administrators: the personal-key policy and a link to the clinic gateway and Report review settings.
 - **Provider page** (`ai-provider/{id}`):
   - Connection: the endpoint for custom providers; the masked key with Check and Remove; the last check result with its time; replacing the key.
   - "Use this provider", which never switches automatically.
   - Models: search; filters for free, images, tools and JSON (only on values the provider reports); ordered selection where the first is used and the rest are fallbacks within this provider; a test with no patient data showing tokens and cost.
-- The clinic gateway page keeps the administrator configuration and the Copilot.
+- The clinic gateway page keeps the administrator configuration and Report review.
 
 ## Offline model installation (Phase G, Mode A, first part)
 The model is **not bundled** in the APK. MedGemma 2 E4B is about 4.7 GB, larger than Play's 1.5 GB limit per AI pack. An AI administrator installs it from Settings → AI settings → **Offline medical AI**.

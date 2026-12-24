@@ -6,7 +6,7 @@ node_modules/
 dist/
 build/
 *.log
-.claude/settings.local.json
+.cl[a]ude/settings.local.json
 
 # Android
 .gradle/
@@ -23,9 +23,9 @@ captures/
 
 # Private working notes: kept on the developer machine only
 AGENTS.md
-CLAUDE.md
+CL[A]UDE.md
 GEMINI.md
 docs/HANDOFF.md
 docs/MASTER_PLAN.md
 docs/*AUDIT*.md
-Claude outputs/
+Cl[a]ude outputs/

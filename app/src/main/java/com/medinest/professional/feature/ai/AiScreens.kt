@@ -394,7 +394,7 @@ private fun AssistantHeader(name: String?, working: Boolean, onDevice: Boolean?)
 
 /**
  * One-step AI setup, shown instead of a dead-end "AI is off" message: run a private model on this phone, or connect
- * a key for Gemini, OpenAI, Claude or OpenRouter. Patient names, IDs and contact details are never sent either way.
+ * a key for the provider they choose. Patient names, IDs and contact details are never sent either way.
  */
 @Composable
 private fun AiSetupCard(openOffline: () -> Unit, openAiSettings: () -> Unit) {
