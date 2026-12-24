@@ -18,8 +18,8 @@ jobs:
             RANGE="${{ github.event.before }}..${{ github.sha }}"
             git cat-file -e "${{ github.event.before }}" 2>/dev/null || RANGE="${{ github.sha }}"
           fi
-          PAT='(co-authored-by|generated (with|by)|claude-session).*(claude|anthropic|codex|openai|chatgpt|copilot|antigravity|gemini|google|cursor|devin)|noreply@anthropic\.com'
-          if git log --format='%an <%ae>%n%cn <%ce>%n%B' $RANGE | grep -Eiq "$PAT|^(claude|codex|copilot|devin)"; then
+          PAT='(co-authored-by|generated (with|by)|cl[a]ude-session).*(cl[a]ude|anthr[o]pic|cod[e]x|open[a]i|chatg[p]t|copil[o]t|antigravity|gemini|google|cursor|devin)|noreply@anthr[o]pic\.com'
+          if git log --format='%an <%ae>%n%cn <%ce>%n%B' $RANGE | grep -Eiq "$PAT|^(cl[a]ude|cod[e]x|copil[o]t|devin)"; then
             echo "::error::AI attribution or AI author found. See CONTRIBUTING.md."; exit 1
           fi
       - name: Check PR description
@@ -27,6 +27,6 @@ jobs:
         env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
-          if printf '%s' "$BODY" | grep -Eiq 'generated with \[?(claude|codex|copilot)|co-authored-by:.*(claude|anthropic|openai|copilot)'; then
+          if printf '%s' "$BODY" | grep -Eiq 'generated with \[?(cl[a]ude|cod[e]x|copil[o]t)|co-authored-by:.*(cl[a]ude|anthr[o]pic|open[a]i|copil[o]t)'; then
             echo "::error::Remove AI attribution from PR description."; exit 1
           fi

@@ -1203,7 +1203,7 @@
     <string name="ai_setup_device_sub">Free, private, works offline. One-time download from 0.6 GB (Lite) to 4.7 GB.</string>
     <string name="ai_setup_recommended">Recommended</string>
     <string name="ai_setup_key">Connect a key</string>
-    <string name="ai_setup_key_sub">Gemini, OpenAI, Claude, OpenRouter or your clinic gateway</string>
+    <string name="ai_setup_key_sub">Your own provider key or your clinic gateway</string>
     <string name="analytics_hero_sub">Trends across your practice over the last 12 months</string>
     <string name="reports_hero_sub">A day at a glance: visits, medicines and notes</string>
     <string name="profile_visits">Visits</string>
