@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never post patient data here**, not even in a picture: this page is public. Use made-up names. Found a security problem? Please write to info@nexonictechnologies.com instead of opening a public issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a patient
+        2. Tap ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: for example 2.14.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Phone or tablet and Android version
+      placeholder: for example Samsung A54, Android 15
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Patient privacy
+      options:
+        - label: This report and its pictures contain no patient data.
+          required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error text or screenshots
+      description: Copy the message, or drag a picture here. No patient data.
